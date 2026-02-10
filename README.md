@@ -34,7 +34,7 @@ in
 ## Supported Features
 - [x] Structs `.{ .a = false }` -> `{ a = false; }`
 - [x] Tuples `.{ 1, 2 }` -> `[ 1 2 ]`
-- [-] Strings
+- [-] Strings &emsp;<- *github really should have a pending marker*
     - [x] Basic strings with `\t`, `\n`, `\r`
     - [ ] Byte and unicode values (`\x`, `\u`)
 - [x] Booleans
