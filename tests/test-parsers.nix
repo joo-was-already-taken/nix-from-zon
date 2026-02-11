@@ -222,4 +222,20 @@ with parsers;
       ];
       chars = [ ];
     };
+
+  "test comment" =
+    parseExpression (toChars ".{ .a = \"1\", // comment \n .b = \"2\" }") == {
+      value = {
+        a = "1";
+        b = "2";
+      };
+      chars = [ ];
+    };
+  "test comment at start" =
+    parseExpression (toChars "/// start comment \n .{ .a = \"1\" }") == {
+      value = {
+        a = "1";
+      };
+      chars = [ ];
+    };
 }

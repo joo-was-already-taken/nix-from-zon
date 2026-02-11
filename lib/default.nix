@@ -9,7 +9,7 @@ in
     let
       result = parsers.parseExpression (lib.strings.stringToCharacters str);
     in
-    if parsers.skipWhitespace result.chars != [ ] then
+    if parsers.nextChars result.chars != [ ] then
       throw "File contains more than one expression"
     else
       result.value;

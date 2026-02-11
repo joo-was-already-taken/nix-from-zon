@@ -17,10 +17,35 @@ rec {
   skipWhitespace =
     chars:
     let
-      firstNonWhiteIndex = lib.lists.findFirstIndex (c: !builtins.elem c whitespace) null;
-      nonWhiteIdx = firstNonWhiteIndex chars;
+      nonWhiteIdx = findFirstIndex (c: !builtins.elem c whitespace) (builtins.length chars) chars;
     in
-    if nonWhiteIdx != null then sublistFrom nonWhiteIdx chars else [ ];
+    sublistFrom nonWhiteIdx chars;
+  skipComment =
+    chars:
+    if
+      sublist 0 2 chars == [
+        "/"
+        "/"
+      ]
+    then
+      let
+        endLineIdx = findFirstIndex (
+          c:
+          builtins.elem c [
+            "\n"
+            "\r"
+          ]
+        ) null chars;
+      in
+      sublistFrom endLineIdx chars
+    else
+      chars;
+  nextChars =
+    chars:
+    let
+      charsAfterSkip = skipWhitespace (skipComment chars);
+    in
+    if builtins.length chars == builtins.length charsAfterSkip then chars else nextChars charsAfterSkip;
 
   parseKeyword =
     chars:
@@ -63,7 +88,7 @@ rec {
   parseStructTupleRest =
     chars:
     let
-      wsChars = skipWhitespace chars;
+      wsChars = nextChars chars;
       char = builtins.head wsChars;
     in
     if char == "}" then
@@ -76,17 +101,17 @@ rec {
     else
       let
         firstIdent = parseEnum wsChars;
-        charsAfterFirstIdent = skipWhitespace firstIdent.chars;
+        charsAfterFirstIdent = nextChars firstIdent.chars;
         nextChar = builtins.head charsAfterFirstIdent;
       in
       if nextChar == "=" then
         let
-          restChars = skipWhitespace (sublistFrom 1 charsAfterFirstIdent);
+          restChars = nextChars (sublistFrom 1 charsAfterFirstIdent);
         in
         parseStructRestWithoutIdent restChars firstIdent.value.value
       else if nextChar == "," then
         let
-          result = parseTupleRest (skipWhitespace (sublistFrom 1 charsAfterFirstIdent));
+          result = parseTupleRest (nextChars (sublistFrom 1 charsAfterFirstIdent));
         in
         {
           value = [ firstIdent.value ] ++ result.value;
@@ -103,7 +128,7 @@ rec {
   parseTupleRest =
     chars:
     let
-      wsChars = skipWhitespace chars;
+      wsChars = nextChars chars;
     in
     if builtins.head wsChars == "}" then
       {
@@ -113,12 +138,12 @@ rec {
     else
       let
         expr = parseExpression wsChars;
-        charsAfterExpr = skipWhitespace expr.chars;
+        charsAfterExpr = nextChars expr.chars;
         char = builtins.head charsAfterExpr;
       in
       if char == "," then
         let
-          result = parseTupleRest (skipWhitespace (sublistFrom 1 charsAfterExpr));
+          result = parseTupleRest (nextChars (sublistFrom 1 charsAfterExpr));
         in
         {
           value = [ expr.value ] ++ result.value;
@@ -136,12 +161,12 @@ rec {
     exprChars: ident:
     let
       expr = parseExpression exprChars;
-      chars = skipWhitespace expr.chars;
+      chars = nextChars expr.chars;
       char = builtins.head chars;
     in
     if char == "," then
       let
-        result = parseStructRest (skipWhitespace (sublistFrom 1 chars));
+        result = parseStructRest (nextChars (sublistFrom 1 chars));
       in
       {
         value = lib.attrsets.unionOfDisjoint { ${ident} = expr.value; } result.value;
@@ -160,7 +185,7 @@ rec {
   parseStructRest =
     charsMaybeWhitespace:
     let
-      chars = skipWhitespace charsMaybeWhitespace;
+      chars = nextChars charsMaybeWhitespace;
     in
     if builtins.head chars == "}" then
       {
@@ -170,11 +195,11 @@ rec {
     else
       let
         ident = parseEnum chars;
-        charsAfterIdent = skipWhitespace ident.chars;
+        charsAfterIdent = nextChars ident.chars;
       in
       if builtins.head charsAfterIdent == "=" then
         let
-          restChars = skipWhitespace (sublistFrom 1 charsAfterIdent);
+          restChars = nextChars (sublistFrom 1 charsAfterIdent);
         in
         parseStructRestWithoutIdent restChars ident.value.value
       else
@@ -183,7 +208,7 @@ rec {
   parseEnum =
     charsMaybeWhitespace:
     let
-      chars = skipWhitespace charsMaybeWhitespace;
+      chars = nextChars charsMaybeWhitespace;
     in
     if builtins.head chars == "." then parseEnumRest (sublistFrom 1 chars) else throw "Expected '.'";
 
@@ -224,7 +249,7 @@ rec {
   parseExpression =
     charsMaybeWhitespace:
     let
-      chars = skipWhitespace charsMaybeWhitespace;
+      chars = nextChars charsMaybeWhitespace;
       char = builtins.head chars;
     in
     if chars == [ ] then

@@ -44,7 +44,7 @@ in
 - [x] Quoted identifiers `@"foo"`
 - [ ] Numbers
 - [ ] Multiline strings
-- [ ] Comments (currently break parsing)
+- [x] Comments (they are simply ignored)
 
 ## Development
 To run the test suite:

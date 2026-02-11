@@ -13,7 +13,7 @@ let
           .url = "https://example.com/zig.tar.gz",
           .hash = "12345",
         },
-        .zls = .{
+        .zls = .{ // LSP server for Zig
           .url = "https://example.com/zls.tar.gz",
           .lazy = true,
         },
