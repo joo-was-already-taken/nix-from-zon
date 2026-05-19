@@ -2,7 +2,6 @@
 
 let
   inherit (zonLib) fromZON;
-  throws = expr: !(builtins.tryEval (builtins.deepSeq expr expr)).success;
 
   complexZon = ''
     .{
@@ -18,6 +17,7 @@ let
           .lazy = true,
         },
       },
+      .@"an-integer" = 0x42,
       .paths = .{
         "build.zig",
         "build.zig.zon",
@@ -39,12 +39,14 @@ let
         lazy = true;
       };
     };
+    an-integer = 66;
     paths = [
       "build.zig"
       "build.zig.zon"
       "src"
     ];
   };
-in {
+in
+{
   "fromZON parses complex multi-line zon" = fromZON complexZon == expectedComplex;
 }

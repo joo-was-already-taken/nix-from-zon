@@ -42,7 +42,9 @@ in
 - [x] `nan` and `inf`: `{ _type = "float"; value = "nan"; }`
 - [x] Enums `.foo` -> `{ _type = "enum"; value = "foo"; }`
 - [x] Quoted identifiers `@"foo"`
-- [ ] Numbers
+- [-] Numbers
+    - [x] Integers
+    - [ ] Floats
 - [ ] Multiline strings
 - [x] Comments (they are simply ignored)
 

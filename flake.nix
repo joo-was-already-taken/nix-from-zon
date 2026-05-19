@@ -36,12 +36,15 @@
           parsers = import ./lib/parsers.nix { inherit lib; };
 
           parsersTests = import ./tests/test-parsers.nix { inherit lib parsers; };
+          numbersTests = import ./tests/test-numbers.nix { inherit lib parsers; };
           fullTests = import ./tests/test-from-zon.nix { inherit lib zonLib; };
 
           pkgs = import nixpkgs { inherit system; };
         in
         lib.attrsets.unionOfDisjoint (createTestDerivations { inherit pkgs; } parsersTests) (
-          createTestDerivations { inherit pkgs; } fullTests
+          lib.attrsets.unionOfDisjoint (createTestDerivations { inherit pkgs; } numbersTests) (
+            createTestDerivations { inherit pkgs; } fullTests
+          )
         )
       );
 
